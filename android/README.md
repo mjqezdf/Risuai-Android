@@ -81,9 +81,14 @@ linker and fail with confusing errors.
 
 ```bash
 mkdir -p src-tauri/gen/android/app/src/main/jniLibs/arm64-v8a
-cp src-tauri/target/aarch64_linux_android/release/librisuai_lib.so \
+cp src-tauri/target/aarch64-linux-android/release/librisurai_lib.so \
    src-tauri/gen/android/app/src/main/jniLibs/arm64-v8a/
 ```
+
+Keep the staged filename equal to `[lib] name` in `Cargo.toml` (the Android
+Kotlin side loads `System.loadLibrary("<name>")`; the Rust Gradle task
+regenerates that call from the manifest). A mismatched name here still packages,
+but fails at runtime with `UnsatisfiedLinkError`.
 
 The Tauri assets directory (`src-tauri/gen/android/app/src/main/assets`) can
 stay empty: the frontend `dist/` is embedded inside the `.so` by

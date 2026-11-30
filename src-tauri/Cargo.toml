@@ -42,8 +42,11 @@ tauri-plugin-deep-link = "2.4.6"
 # DO NOT REMOVE!!
 custom-protocol = ["tauri/custom-protocol"]
 
+# The generated Android Kotlin side does System.loadLibrary("risurai_lib");
+# the Rust Gradle task regenerates that file from this manifest, so keep the
+# two names in sync when renaming.
 [lib]
-name = "risuai_lib"
+name = "risurai_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
