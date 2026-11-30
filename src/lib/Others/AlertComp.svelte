@@ -16,6 +16,7 @@
     import SelectInput from "../UI/GUI/SelectInput.svelte";
     import OptionInput from "../UI/GUI/OptionInput.svelte";
     import { language } from 'src/lang';
+    import { LEGAL_TERMS_URL, LEGAL_PRIVACY_URL } from '../../ts/legal';
     import { getFetchData } from 'src/ts/globalApi.svelte';
     import { alertStore, selectedCharID } from "src/ts/stores.svelte";
     import { tokenize } from "src/ts/tokenizer";
@@ -215,13 +216,13 @@
                 <div class="text-textcolor">
                     You should accept
                     <a role="button" tabindex="0" class="text-green-600 hover:text-green-500 transition-colors duration-200 cursor-pointer" onclick={() => {
-                        openURL('https://account.sionyw.com/terms')
+                        openURL(LEGAL_TERMS_URL)
                     }}>Terms of Service</a>
 
                     and
 
                     <a role="button" tabindex="0" class="text-green-600 hover:text-green-500 transition-colors duration-200 cursor-pointer" onclick={() => {
-                        openURL('https://account.sionyw.com/privacy')
+                        openURL(LEGAL_PRIVACY_URL)
                     }}>Privacy Policy</a>
 
                     to continue

@@ -104,13 +104,37 @@ build.
 
 ### 5. Sign
 
-The Gradle output is signed with the debug key. For distribution, sign with
-your own keystore (for example
-[uber-apk-signer](https://github.com/patrickfav/uber-apk-signer)):
+Generate a release keystore once, then bind it to the generated project. The
+keystore and passwords are written into the git-ignored
+`gen/android/gradle.properties`, never into the repository.
 
 ```bash
-java -jar uber-apk-signer.jar --apks app/build/outputs/apk/arm64/release/*.apk --out signed/
+keytool -genkeypair -keystore /path/to/risuai-release.jks -alias risuai \
+  -keyalg RSA -keysize 4096 -validity 36500 \
+  -storepass '...' -keypass '...' -dname "CN=RisuAI, OU=Mobile, O=RisuAI, C=US"
+
+android/init-signing.sh \
+  --store-file /path/to/risuai-release.jks --key-alias risuai \
+  --store-password '...' --key-password '...'
+# or: export RISU_STORE_FILE/RISU_KEY_ALIAS/RISU_STORE_PASSWORD/RISU_KEY_PASSWORD
 ```
+
+`init-signing.sh` adds a `signingConfigs.release` block and binds it to the
+release build type. Use forward slashes in `--store-file` (Java properties treat
+`\` as an escape). Back up the `.jks`: losing it means you can no longer ship
+updates to existing installs. Alternatively leave the debug-keyed build and
+re-sign the APK afterwards with
+[uber-apk-signer](https://github.com/patrickfav/uber-apk-signer).
+
+## Legal documents before distributing
+
+Upstream requires forks that distribute builds to carry their own Terms of
+Service and Privacy Policy (see `src/lib/Others/Legal.svelte`). Host the pages
+yourself, point `VITE_RISU_TERMS_URL` / `VITE_RISU_PRIVACY_URL` (or
+`src/ts/legal.ts`) at them, keep the ToS prompt in front of login/API usage,
+and only then build with `VITE_RISU_LEGAL_CONFIGURED=TRUE`. Drafts to adapt are
+in [`legal/terms.md`](../legal/terms.md) and [`legal/privacy.md`](../legal/privacy.md)
+— they are starting points, not legal advice.
 
 ## Gotchas this port already solved
 
