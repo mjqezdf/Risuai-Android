@@ -48,5 +48,9 @@ dist.zip
 /server/node/ssl/certificate
 
 
-# Due to Cargo.lock makes the project build fail, we ignore it
-Cargo.lock
+# Only ignore a Cargo.lock at the repo root (upstream kept this because a root
+# lockfile confused their desktop workflow). src-tauri/Cargo.lock IS committed:
+# plugin crates have wire-protocol compatibility requirements and Android
+# packaging bypasses the tauri CLI, so the resolved dependency graph must be
+# reproducible.
+/Cargo.lock

@@ -11,6 +11,8 @@ concurrency:
 
 jobs:
   deploy:
+    # Forks must not deploy to the upstream Cloudflare account.
+    if: github.repository == 'kwaroran/Risuai'
     name: Build & Deploy
     runs-on: ubuntu-latest
     permissions:

@@ -34,7 +34,6 @@
     "dialog:allow-message",
     "dialog:allow-ask",
     "dialog:allow-confirm",
-    "updater:default",
     {
       "identifier": "http:default",
       "allow": [
@@ -70,8 +69,7 @@
     "os:default",
     "dialog:default",
     "process:default",
-    "shell:default",
-    "http:default",
-    "deep-link:default"
+    "opener:default",
+    "http:default"
   ]
 }

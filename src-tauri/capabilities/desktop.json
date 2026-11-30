@@ -8,7 +8,7 @@
   "permissions": [
     "updater:default",
     "process:default",
-    "shell:default",
+    "opener:default",
     "http:default",
     "deep-link:default"
   ]

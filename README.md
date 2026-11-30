@@ -4,9 +4,16 @@
   <img alt="text" src="https://raw.githubusercontent.com/kwaroran/Risuai/refs/heads/main/public/logo_typo_small.avif" width="400"/>
 </picture>
 
-[![Svelte](https://img.shields.io/badge/svelte-5-red?logo=svelte)](https://svelte.dev/) [![Typescript](https://img.shields.io/badge/typescript-5.9-blue?logo=typescript)](https://www.typescriptlang.org/) [![Tauri](https://img.shields.io/badge/tauri-2.5-%2324C8D8?logo=tauri)](https://tauri.app/) [![Vite](https://img.shields.io/badge/vite-8-%23646CFF?logo=vite)](https://vite.dev/) [![Tailwind CSS](https://img.shields.io/badge/tailwindcss-4-%2306B6D4?logo=tailwindcss)](https://tailwindcss.com/)
+[![Svelte](https://img.shields.io/badge/svelte-5-red?logo=svelte)](https://svelte.dev/) [![Typescript](https://img.shields.io/badge/typescript-5.9-blue?logo=typescript)](https://www.typescriptlang.org/) [![Tauri](https://img.shields.io/badge/tauri-2.12-%2324C8D8?logo=tauri)](https://tauri.app/) [![Vite](https://img.shields.io/badge/vite-8-%23646CFF?logo=vite)](https://vite.dev/) [![Tailwind CSS](https://img.shields.io/badge/tailwindcss-4-%2306B6D4?logo=tailwindcss)](https://tailwindcss.com/)
 
 Risuai, or Risu for short, is a cross platform AI chatting software / web application with powerful features such as multiple API support, assets in the chat, regex functions and much more.
+
+> **This repository is a fork that adds an Android port (Tauri 2).** It tracks
+> [kwaroran/Risuai](https://github.com/kwaroran/Risuai); upstream remains the
+> source of truth for desktop/web. The mobile-specific changes — the `lib.rs`
+> entry point, capability/plugin fixes, and the page-load deadlock workaround —
+> are documented in [android/README.md](android/README.md). Distributed under
+> GPL-3.0, like upstream (see [LICENSE](LICENSE)).
 
 # Screenshots
 
@@ -53,6 +60,20 @@ You can get detailed information on https://github.com/kwaroran/Risuai/wiki (Wor
 - Node.js 22.13+
 - pnpm
 
+### Android (APK)
+
+This fork packages RisuAI as an Android app with Tauri 2. The generated Gradle
+project lives under `src-tauri/gen/android` and is intentionally not committed
+(it contains machine-specific paths), so generate it once per machine:
+
+```bash
+pnpm tauri android init     # scaffold gen/android
+bash android/init-android.sh
+```
+
+Then follow [android/README.md](android/README.md) for the Rust cross-compile,
+Gradle assembly, and signing steps (arm64 and x86_64 are both supported).
+
 ### Docker Installation
 
 You can also run Risuai using Docker. This method is particularly useful for web hosting.
@@ -63,3 +84,9 @@ You can also run Risuai using Docker. This method is particularly useful for web
    ```
 
 2. Access Risuai at `http://localhost:6001` in your web browser.
+
+## License
+
+Risuai is licensed under the GNU General Public License v3.0 — see
+[LICENSE](LICENSE). Copyright of the upstream code remains with its respective
+authors; this fork's modifications are provided under the same license.

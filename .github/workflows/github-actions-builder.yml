@@ -7,6 +7,9 @@ on:
 
 jobs:
   publish-tauri:
+    # Releases are cut from the upstream repo only; forks would publish to the
+    # upstream updater endpoint signed with missing keys.
+    if: github.repository == 'kwaroran/Risuai'
     permissions:
       contents: write
     strategy:

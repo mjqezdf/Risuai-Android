@@ -4,6 +4,7 @@ import {
     check,
 } from '@tauri-apps/plugin-updater'
 import { relaunch } from '@tauri-apps/plugin-process'
+import { isMobile } from "./platform"
 
 const UPDATE_REMINDER_KEY = 'risu_update_reminder'
 
@@ -44,8 +45,12 @@ function isUpdateReminderActive(): boolean {
 }
 
 export async function checkRisuUpdate(){
+    // updater plugin is desktop-only; on mobile builds it is not registered
+    if (isMobile) {
+        return
+    }
     try {
-        const checked = await check()     
+        const checked = await check()
         if(checked){
             if (isUpdateReminderActive()) {
                 return

@@ -14,6 +14,8 @@ env:
 
 jobs:
   build-and-push-image:
+    # Forks must not push images under the upstream project's name.
+    if: github.repository == 'kwaroran/Risuai'
     runs-on: ubuntu-latest
     permissions:
       contents: read

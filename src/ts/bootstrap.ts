@@ -43,12 +43,40 @@ import {
     setUsingSw,
     checkCharOrder
 } from "./globalApi.svelte";
-import { isTauri } from "./platform";
+import { isTauri, isMobile } from "./platform";
 import { registerModelDynamic } from "./model/modellist";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { appDataDir, join } from "@tauri-apps/api/path";
 
 const appWindow = isTauri ? getCurrentWebviewWindow() : null
+
+/**
+ * Waits until the WebView page-load handler has fully returned on the native
+ * side (Rust signals via `risu-pageload-done`, see on_page_load in lib.rs).
+ *
+ * Tauri Android startup deadlock workaround (upstream #14694, unfixed): the
+ * main thread needs the plugin-store mutex inside onPageLoaded, while IPC
+ * threads hold that mutex for plugin commands that block on the main thread
+ * (fs/path resolution). Plugin calls made before this event can deadlock the
+ * app into a black-screen ANR on cold start.
+ */
+function waitPageLoadSettled(): Promise<void> {
+    if ((window as any).__RISU_PAGELOAD_DONE__) {
+        return Promise.resolve()
+    }
+    return new Promise((resolve) => {
+        let done = false
+        const finish = () => {
+            if (done) return
+            done = true
+            window.removeEventListener('risu-pageload-done', finish)
+            resolve()
+        }
+        window.addEventListener('risu-pageload-done', finish)
+        // safety fallback: never gate bootstrap forever
+        setTimeout(finish, 3000)
+    })
+}
 
 /**
  * Loads the application data.
@@ -58,8 +86,16 @@ export async function loadData() {
     if (!loaded) {
         try {
             if (isTauri) {
+                // first plugin call must not land while the main thread is
+                // still inside the WebView page-load handler (Android deadlock,
+                // see waitPageLoadSettled docs)
+                await waitPageLoadSettled()
                 LoadingStatusState.text = "Checking Files..."
-                appWindow.maximize()
+                // window maximize is desktop-only; the window plugin is not
+                // available on Android and rejecting it breaks bootstrap
+                if (!isMobile) {
+                    appWindow.maximize()
+                }
                 if (!await exists('', { baseDir: BaseDirectory.AppData })) {
                     await mkdir('', { baseDir: BaseDirectory.AppData })
                 }

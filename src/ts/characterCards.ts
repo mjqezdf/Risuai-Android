@@ -6,7 +6,7 @@ import { language } from "src/lang"
 import { v4 as uuidv4, v4 } from 'uuid';
 import { changeChar, characterFormatUpdate } from "./characters"
 import { AppendableBuffer, BlankWriter, checkCharOrder, downloadFile, forageStorage, loadAsset, LocalWriter, openURL, readImage, saveAsset, VirtualWriter } from "./globalApi.svelte"
-import { isTauri, isNodeServer } from "src/ts/platform"
+import { isTauri, isNodeServer, isMobile } from "src/ts/platform"
 import { compressImage, getImageType } from "./media"
 import { DBState, SettingsMenuIndex, ShowRealmFrameStore, selectedCharID, settingsOpen } from "./stores.svelte"
 import { hasher } from "./parser/parser.svelte"
@@ -585,18 +585,21 @@ export async function characterURLImport() {
     }
     
     if(isTauri){
-        await onOpenUrl((urls) => {
-            for(const url of urls){
-                const splited = url.split('/')
-                const id = splited[splited.length - 1]
-                const type = splited[splited.length - 2]
-                switch(type){
-                    case 'realm':{
-                        downloadRisuHub(id)
+        // deep-link plugin is desktop-only; mobile builds do not register it
+        if(!isMobile){
+            await onOpenUrl((urls) => {
+                for(const url of urls){
+                    const splited = url.split('/')
+                    const id = splited[splited.length - 1]
+                    const type = splited[splited.length - 2]
+                    switch(type){
+                        case 'realm':{
+                            downloadRisuHub(id)
+                        }
                     }
                 }
-            }
-        })
+            })
+        }
     }
 
     async function importFile(name:string, data:Uint8Array) {

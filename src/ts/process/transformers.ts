@@ -17,6 +17,10 @@ async function initTransformers() {
     env.useFSCache = false
     env.useCustomCache = true
     env.allowLocalModels = true
+    // ONNX Runtime Web defaults to fetching its wasm backend from cdn.jsdelivr.net,
+    // which is unreachable on many Chinese networks (Android APK shipped without a
+    // fallback). The wasm files are bundled into /onnx/ via the public directory.
+    env.backends.onnx.wasm.wasmPaths = '/onnx/'
     env.customCache = {
         put: async (url: URL | string, response: Response) => {
             await tfCache.put(url, response)
