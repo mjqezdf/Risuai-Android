@@ -6,6 +6,13 @@ import { v4 } from 'uuid';
 let tfCache: Cache = null
 let tfLoaded = false
 let tfMap: { [key: string]: string } = {}
+// The default embedding model (HypaMemory's `MiniLM`) ships inside the APK under public/models/.
+// Without it, the first chat with long-term memory on has to download ~23 MB from sv.risuai.xyz
+// with no progress shown, and a failed download falls back to huggingface.co, which is unreachable
+// from mainland China — so the chat died with a bare "Failed to fetch" before it was even sent.
+const bundledModel = 'Xenova/all-MiniLM-L6-v2'
+// Only the files the wasm device (dtype q8) asks for; other dtypes and models still download.
+const bundledModelFiles = new Set(['config.json', 'tokenizer.json', 'tokenizer_config.json', 'onnx/model_quantized.onnx'])
 async function initTransformers() {
     if (tfLoaded) {
         return
@@ -30,6 +37,16 @@ async function initTransformers() {
                 if (Object.keys(tfMap).includes(url)) {
                     const assetId = tfMap[url]
                     return new Response(asBuffer(await loadAsset(assetId)))
+                }
+                // transformers.js looks a model file up by its mirror URL. Answer with the bundled
+                // copy first: that counts as a cache hit, so no download is attempted.
+                const prefix = `${env.localModelPath}${bundledModel}/`
+                const file = url.startsWith(prefix) ? url.slice(prefix.length) : ''
+                if (bundledModelFiles.has(file)) {
+                    const res = await fetch(`/models/${bundledModel}/${file}`)
+                    if (res.ok) {
+                        return new Response(await res.arrayBuffer())
+                    }
                 }
             }
             return await tfCache.match(url)
