@@ -17,6 +17,8 @@ export const languageEnglish = {
         toomuchtoken: "Error: The minimum required token is greater than the Max Context Size.",
         unknownModel: "Error: Unknown model selected",
         httpError: "Error: error in request:",
+        requestTimeout: (seconds: number) =>
+            `Request timed out after ${seconds}s with no response. The network, the API endpoint, or a local proxy/VPN did not answer. Check the connection (or switch network / VPN) and try again.`,
         noData: "The file is invalid, or it's data is corrupted.",
         onlyOneChat: "There must be least one chat",
         alreadyCharInGroup: "There is already a character with the same name in the group.",

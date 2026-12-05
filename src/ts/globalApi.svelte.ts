@@ -710,6 +710,32 @@ const knownHostes = ["localhost", "127.0.0.1", "0.0.0.0"];
 const webLocalNetworkBlockedMessage = "웹에서는 사설망 직접 호출 불가. Tauri 또는 LAN Node self-host 사용";
 const defaultProxyJobHeartbeatSec = 15;
 
+/**
+ * Upper bound for a single API request when the caller does not pass
+ * `requestTimeoutMs` (that field is only filled in for local-network routes).
+ *
+ * Without it nothing bounded the wait: the Tauri HTTP plugin is called with no
+ * timeout, and a connection that is accepted but never answered — a dead local
+ * proxy, a black-holed VPN route — leaves the promise pending forever. On
+ * Android that showed up as "I sent a message and got no reply at all", no
+ * error and no retry, until the app was swiped away.
+ */
+const DEFAULT_API_REQUEST_TIMEOUT_MS = 180_000
+
+function requestTimeoutMessage(timeoutMs: number) {
+    return language.errors.requestTimeout(Math.round(timeoutMs / 1000));
+}
+
+// How many requests have ended in a local timeout so far. `requestChatData`
+// snapshots it around one attempt: if it moved, that attempt never got an
+// answer, which the attempt's fail result cannot say on its own (every provider
+// folds a failed fetch into a plain { type: 'fail' }).
+let timedOutRequests = 0
+
+export function getTimedOutRequestCount(): number {
+    return timedOutRequests
+}
+
 function getProxy2Url() {
     return !isTauri && !isNodeServer ? `${hubURL}/proxy2` : `/proxy2`;
 }
@@ -722,11 +748,13 @@ function buildTimeoutSignal(originalSignal?: AbortSignal, timeoutMs?: number) {
     if (!timeoutMs || timeoutMs <= 0) {
         return {
             signal: originalSignal,
+            timedOut: () => false,
             cleanup: () => { /* no-op */ }
         };
     }
 
     const controller = new AbortController();
+    let didTimeOut = false
     const onAbort = () => controller.abort();
     if (originalSignal) {
         if (originalSignal.aborted) {
@@ -737,10 +765,16 @@ function buildTimeoutSignal(originalSignal?: AbortSignal, timeoutMs?: number) {
         }
     }
 
-    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    const timeoutId = setTimeout(() => {
+        didTimeOut = true
+        controller.abort()
+    }, timeoutMs);
 
     return {
         signal: controller.signal,
+        // Callers use this to tell "we ran out of time" apart from "the user
+        // pressed stop", which both arrive as an aborted signal.
+        timedOut: () => didTimeOut,
         cleanup: () => {
             clearTimeout(timeoutId);
             originalSignal?.removeEventListener('abort', onAbort);
@@ -863,29 +897,48 @@ export async function globalFetch(url: string, arg: GlobalFetchArgs = {}): Promi
             }
         }
 
-        const timeoutSignal = buildTimeoutSignal(arg.abortSignal, arg.requestTimeoutMs)
+        const requestTimeoutMs = arg.requestTimeoutMs ?? DEFAULT_API_REQUEST_TIMEOUT_MS
+        const timeoutSignal = buildTimeoutSignal(arg.abortSignal, requestTimeoutMs)
         const requestArg = timeoutSignal.signal === arg.abortSignal
             ? arg
             : { ...arg, abortSignal: timeoutSignal.signal }
 
         try {
+            let result: GlobalFetchResult
             if (useLocalNetworkRoute) {
                 if (isTauri) {
-                    return await fetchWithTauri(url, requestArg);
+                    result = await fetchWithTauri(url, requestArg);
                 }
-                return await fetchWithProxy(url, requestArg);
+                else {
+                    result = await fetchWithProxy(url, requestArg);
+                }
             }
-            if (forcePlainFetch) {
-                return await fetchWithPlainFetch(url, requestArg);
+            else if (forcePlainFetch) {
+                result = await fetchWithPlainFetch(url, requestArg);
             }
             //userScriptFetch is provided by userscript
-            if (window.userScriptFetch) {
-                return await fetchWithUSFetch(url, requestArg);
+            else if (window.userScriptFetch) {
+                result = await fetchWithUSFetch(url, requestArg);
             }
-            if (isTauri) {
-                return await fetchWithTauri(url, requestArg);
+            else if (isTauri) {
+                result = await fetchWithTauri(url, requestArg);
             }
-            return await fetchWithProxy(url, requestArg);
+            else {
+                result = await fetchWithProxy(url, requestArg);
+            }
+
+            // The backends above swallow their own errors into { ok: false, data },
+            // so a timed out request would otherwise surface as a bare "AbortError".
+            if (!result.ok && timeoutSignal.timedOut()) {
+                timedOutRequests++
+                return {
+                    ok: false,
+                    headers: result.headers ?? {},
+                    status: 408,
+                    data: requestTimeoutMessage(requestTimeoutMs)
+                }
+            }
+            return result
         } finally {
             timeoutSignal.cleanup();
         }
@@ -985,7 +1038,15 @@ async function fetchWithUSFetch(url: string, arg: GlobalFetchArgs): Promise<Glob
 async function fetchWithTauri(url: string, arg: GlobalFetchArgs): Promise<GlobalFetchResult> {
     try {
         const headers = { 'Content-Type': 'application/json', ...arg.headers };
-        const response = await TauriHTTPFetch(new URL(url), { body: JSON.stringify(arg.body), headers, method: arg.method ?? "POST", signal: arg.abortSignal });
+        const response = await TauriHTTPFetch(new URL(url), {
+            body: JSON.stringify(arg.body),
+            headers,
+            method: arg.method ?? "POST",
+            signal: arg.abortSignal,
+            // Fail a dead route in seconds instead of waiting for the OS TCP
+            // timeout; the plugin (reqwest) has no timeout of its own here.
+            connectTimeout: 30000
+        });
         const data = arg.rawResponse ? new Uint8Array(await response.arrayBuffer()) : await response.json();
         const ok = response.status >= 200 && response.status < 300;
         addFetchLogInGlobalFetch(data, ok, url, arg, response.status);

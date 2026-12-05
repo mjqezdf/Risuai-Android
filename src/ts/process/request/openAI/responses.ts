@@ -530,6 +530,15 @@ async function requestHTTPResponsesAPI(requestURL:string, body:any, headers:Reco
     })
 
     if(!response.ok){
+        // 408 is a local timeout from globalFetch: nothing came back, so a retry
+        // would only wait out another full timeout. Report it and skip the retries.
+        if(response.status === 408){
+            return {
+                type: 'fail',
+                result: typeof response.data === 'string' ? response.data : (language.errors.httpError + `${JSON.stringify(response.data)}`),
+                noRetry: true
+            }
+        }
         return {
             type: 'fail',
             result: (language.errors.httpError + `${JSON.stringify(response.data)}`)
@@ -558,7 +567,7 @@ async function requestHTTPResponsesAPI(requestURL:string, body:any, headers:Reco
         do{
             attempt++
             resRec = await requestHTTPResponsesAPI(requestURL, body, headers, arg, networkOptions)
-            if(resRec.type !== 'fail'){
+            if(resRec.type !== 'fail' || resRec.noRetry){
                 break
             }
         } while(attempt <= db.requestRetrys)

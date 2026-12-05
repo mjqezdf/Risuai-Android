@@ -822,7 +822,7 @@ export async function requestHTTPOpenAI(
                     attempt++
                     resRec = await requestHTTPOpenAI(replacerURL, body, headers, arg, networkOptions)
                     
-                    if (resRec.type != 'fail') {
+                    if (resRec.type != 'fail' || resRec.noRetry) {
                         break
                     }
                 } while (attempt <= db.requestRetrys) // Retry up to db.requestRetrys times
@@ -881,6 +881,17 @@ export async function requestHTTPOpenAI(
                 type: 'fail',
                 result: (language.errors.httpError + `${JSON.stringify(dat)}`)
             }
+        }
+    }
+
+    // 408 is what globalFetch returns when the request timed out locally. Nothing
+    // came back, so a retry would only wait out another full timeout: report the
+    // message as-is (no JSON quoting) and let the caller skip its retries.
+    if(res.status === 408){
+        return {
+            type: 'fail',
+            result: typeof res.data === 'string' ? res.data : (language.errors.httpError + `${JSON.stringify(res.data)}`),
+            noRetry: true
         }
     }
     

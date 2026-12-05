@@ -1,6 +1,6 @@
 import { Ollama } from 'ollama/dist/browser.mjs';
 import { language } from "../../../lang";
-import { fetchNative, globalFetch } from "../../globalApi.svelte";
+import { fetchNative, getTimedOutRequestCount, globalFetch } from "../../globalApi.svelte";
 import { getModelInfo, LLMFlags, LLMFormat, type LLMModel } from "../../model/modellist";
 import { risuChatParser, risuEscape, risuUnescape } from "../../parser/parser.svelte";
 import { pluginProcess, pluginV2 } from "../../plugins/plugins.svelte";
@@ -265,11 +265,20 @@ export async function requestChatData(arg:requestDataArgument, model:ModelModeEx
             }
             
     
+            const timeoutsBefore = getTimedOutRequestCount()
             da = await requestChatDataMain({
                 ...arg,
                 staticModel: fallBackModels[fallbackIndex],
                 tools: tools,
             }, model, abortSignal)
+
+            // A timeout means nothing came back at all, so sending the same request
+            // again would only sit through another full timeout. With requestRetrys
+            // at its default that was 3 × 180 s before the user saw any error; report
+            // it now and let the user decide whether to try again.
+            if(da.type === 'fail' && getTimedOutRequestCount() > timeoutsBefore){
+                da = { ...da, noRetry: true }
+            }
 
             if(abortSignal?.aborted){
                 return {

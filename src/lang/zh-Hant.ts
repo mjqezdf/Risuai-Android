@@ -17,6 +17,8 @@ export const languageChineseTraditional = {
         "toomuchtoken": "錯誤：最低所需 Token 數已超過最大上下文長度",
         "unknownModel": "錯誤：無法識別所選的模型",
         "httpError": "錯誤：請求發生錯誤：",
+        "requestTimeout": (seconds: number) =>
+            `請求在 ${seconds} 秒內沒有任何回應，已逾時。可能是網路、API 端點或本機代理/VPN 沒有應答。請檢查網路（或切換 Wi-Fi/行動數據/VPN）後重試。`,
         "noData": "檔案格式錯誤或資料已損毀",
         "onlyOneChat": "至少需要保留一個對話",
         "alreadyCharInGroup": "該群組中已經有一個同名角色",

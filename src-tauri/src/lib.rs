@@ -180,6 +180,12 @@ async fn oauth_login(app: AppHandle) -> Result<String, String> {
 // How long streamed_fetch waits for the next data when no total timeout is given
 const STREAMED_FETCH_IDLE_TIMEOUT_SECS: u64 = 600;
 
+// How long streamed_fetch waits for the response *headers*. The idle timeout
+// above only starts once data is flowing, so a request that never got an answer
+// at all (dead local proxy, black-holed VPN route) sat for the full 10 minutes
+// with nothing displayed. A stream that is going to stream answers in seconds.
+const STREAMED_FETCH_CONNECT_TIMEOUT_SECS: u64 = 75;
+
 async fn with_idle_timeout<F: std::future::Future>(
     idle_timeout: Option<Duration>,
     future: F,
@@ -343,9 +349,21 @@ async fn streamed_fetch_inner(
         None => (builder, Some(Duration::from_secs(STREAMED_FETCH_IDLE_TIMEOUT_SECS))),
     };
 
-    let response = match with_idle_timeout(idle_timeout, builder.send()).await {
+    // Waiting for the headers is separate from the idle timeout: until the first
+    // byte arrives there is nothing to time out on, so cap this phase explicitly.
+    let response = match tokio::time::timeout(
+        Duration::from_secs(STREAMED_FETCH_CONNECT_TIMEOUT_SECS),
+        builder.send(),
+    )
+    .await
+    {
         Ok(response) => response,
-        Err(e) => return e,
+        Err(_) => {
+            return streamed_fetch_failure(format!(
+                "No response from the server after {} seconds. The network, the API endpoint, or a local proxy/VPN did not answer.",
+                STREAMED_FETCH_CONNECT_TIMEOUT_SECS
+            ))
+        }
     };
 
     match response {

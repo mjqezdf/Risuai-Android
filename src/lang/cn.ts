@@ -17,6 +17,8 @@ export const languageChinese = {
         "toomuchtoken": "错误：所需的 Token 数超过了可用的最大上下文大小",
         "unknownModel": "错误：无法识别所选的模型",
         "httpError": "错误：请求发生错误：",
+        "requestTimeout": (seconds: number) =>
+            `请求在 ${seconds} 秒内没有任何响应，已超时。可能是网络、API 端点或本地代理/VPN 没有应答。请检查网络（或切换 Wi-Fi/流量/VPN）后重试。`,
         "noData": "这个文件好像不太对，或者数据已经损坏了。",
         "onlyOneChat": "至少需要一个聊天室",
         "alreadyCharInGroup": "该群组中已经有一个同名角色。",
