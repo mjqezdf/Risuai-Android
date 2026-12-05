@@ -26,7 +26,7 @@
   },
   "productName": "RisuAI",
   "mainBinaryName": "RisuAI",
-  "version": "2026.10.299",
+  "version": "2026.10.300",
   "identifier": "co.aiclient.risu",
   "plugins": {
     "updater": {
