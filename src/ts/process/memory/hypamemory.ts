@@ -35,6 +35,9 @@ export const localModels = {
     ]
 }
 
+// Endpoints that turned out to need `input_type` (see HypaProcesser.getEmbeds).
+const asymmetricEmbeddingEndpoints = new Set<string>()
+
 export class HypaProcesser{
     oaikey:string
     vectors:memoryVector[]
@@ -99,6 +102,9 @@ export class HypaProcesser{
             const replaceUrl = customEmbeddingUrl.endsWith('/embeddings')?customEmbeddingUrl:appendLastPath(customEmbeddingUrl,'embeddings')
 
             const db = getDatabase()
+            // Asymmetric embedding models (e.g. NVIDIA NIM's nemotron-embed) reject the request unless
+            // `input_type` says which side it is. OpenAI itself rejects unknown fields, so the field is only
+            // sent once the server has asked for it, and then remembered for this endpoint.
             const fetchArgs = {
                 headers: {
                     ...(db.hypaCustomSettings?.key?.trim() ? {"Authorization": "Bearer " + db.hypaCustomSettings.key.trim()} : {})
@@ -109,7 +115,24 @@ export class HypaProcesser{
                 }
             };
  
-            gf = await globalFetch(replaceUrl.toString(), fetchArgs)
+            const embeddingsUrl = replaceUrl.toString()
+            const withInputType = () => ({
+                ...fetchArgs,
+                body: {
+                    ...fetchArgs.body,
+                    input_type: inputType === 'query' ? 'query' : 'passage'
+                }
+            })
+            if(asymmetricEmbeddingEndpoints.has(embeddingsUrl)){
+                gf = await globalFetch(embeddingsUrl, withInputType())
+            }
+            else{
+                gf = await globalFetch(embeddingsUrl, fetchArgs)
+                if(!gf.ok && /input_type/.test(JSON.stringify(gf.data))){
+                    asymmetricEmbeddingEndpoints.add(embeddingsUrl)
+                    gf = await globalFetch(embeddingsUrl, withInputType())
+                }
+            }
         }
         if(this.model === 'ada' || this.model === 'openai3small' || this.model === 'openai3large'){
             const db = getDatabase()
