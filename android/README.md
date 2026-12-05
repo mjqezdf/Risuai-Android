@@ -145,6 +145,47 @@ in [`legal/terms.md`](../legal/terms.md) and [`legal/privacy.md`](../legal/priva
 
 ## Gotchas this port already solved
 
+* **A stalled request used to hang forever, silently.** Nothing bounded an API
+  request: `globalFetch` only sets `requestTimeoutMs` for local-network routes,
+  and `@tauri-apps/plugin-http` applies no timeout of its own, so a connection
+  that is accepted but never answered (a dead local proxy, a black-holed VPN
+  route) left the promise pending — the user saw "I sent a message and got no
+  reply" with no error and no retry until the app was swiped away. Diagnosed
+  from a device bugreport where the app's request reached the network
+  (`apihub.agnes-ai.cn` resolved, 443 connect issued) and then the uid produced
+  no further network activity for 4.5 minutes while the process stayed alive.
+  Two bounds now exist; keep both when merging upstream:
+  `DEFAULT_API_REQUEST_TIMEOUT_MS` in `src/ts/globalApi.svelte.ts` (plus
+  `connectTimeout` on the plugin request) and
+  `STREAMED_FETCH_CONNECT_TIMEOUT_SECS` in `src-tauri/src/lib.rs` (the 600 s
+  idle timeout only starts once bytes flow, so it never covered this case).
+* **A timeout used to be retried, turning 3 minutes into 9.** The bound above
+  makes the request fail, but `requestChatData` retries any plain failure up to
+  `requestRetrys` times (default 2), and no provider could say *why* it failed —
+  every one of them folds a failed fetch into `{ type: 'fail' }`. With a dead
+  route that is 3 × 180 s before the user sees anything, which on a phone reads
+  as "still no reply". `globalFetch` now counts local timeouts
+  (`getTimedOutRequestCount`), and `requestChatData` marks the attempt `noRetry`
+  when the counter moved during it, so it takes the existing fail-fast branch.
+  The OpenAI chat-completions and Responses paths additionally return `noRetry`
+  on `status === 408` with the message un-quoted, which also stops their
+  tool-call follow-up loops. Measured on an emulator against a server that
+  accepts and never answers: one connection, error after 180.03 s. A timeout no
+  longer tries the fallback models either — that is deliberate: a second dead
+  endpoint would only add another silent 3 minutes.
+
+### Verifying the timeouts without a device
+
+Build for the emulator (`build-apk.ps1 -Abi x86_64` on this machine, or the
+manual steps with `x86_64_linux_android`), install, and point a request at a
+loopback TCP server that accepts connections and never writes anything back
+(the emulator reaches the host at `10.0.2.2`). Expected: non-streaming fails
+after ~180 s with `Request timed out after 180s …` and the server sees exactly
+one connection; streaming fails after ~75 s with `No response from the server
+after 75 seconds …`. The release build keeps WebView remote debugging on (wry
+enables it under the `devtools` feature), so the app's own `globalFetch` /
+`fetchNative` / `requestChatData` can be called from the devtools protocol
+instead of driving the UI.
 * **JS ↔ Rust plugin versions must match.** `@tauri-apps/plugin-http` and
   `tauri-plugin-http` changed their IPC protocol between releases; a mismatch
   fails client-side with `missing client-config header`. `Cargo.toml` and
@@ -157,6 +198,34 @@ in [`legal/terms.md`](../legal/terms.md) and [`legal/privacy.md`](../legal/priva
 * **transformers.js wasm backend.** ONNX Runtime Web defaults to
   `cdn.jsdelivr.net`, unreachable on some networks; `/onnx/*` is bundled from
   `public/onnx/` and selected with `env.backends.onnx.wasm.wasmPaths`.
+* **The local embedding model used to need a one-time download, and its failure looked
+  like a chat bug.** Long-term memory (HypaMemory) defaults to `MiniLM`, an ONNX model
+  that transformers.js fetches on first use: from
+  `https://sv.risuai.xyz/transformers/<model>/` first, then from
+  `https://huggingface.co` (unreachable from mainland China). Without the ~23 MB of
+  weights a chat with memory on died during prompt building with a bare
+  `TypeError: Failed to fetch` from `transformers.web-*.js` — the chat request was
+  never sent — and the download showed no progress, so the first attempt looked like a
+  freeze. The model now ships in `public/models/Xenova/all-MiniLM-L6-v2/` (Apache-2.0) and
+  `initTransformers()` answers the mirror URLs from it, which counts as a cache hit so no
+  download is attempted. It does run on Android: single-threaded wasm, because the WebView
+  is not cross-origin isolated and has no `SharedArrayBuffer`. Only the q8 weights are
+  bundled; other dtypes and models still download. Device evidence and the reproduction
+  are in `E:\workspace\Risuai\evidence\2026-12-05-embedding-model.md` (outside the repo).
+  Do not pick the `...GPU` embedding variants in a WebView: when `requestAdapter()`
+  returns null, ONNX Runtime errors out instead of falling back to wasm.
+* **Cloud embedding providers that run asymmetric models (NVIDIA NIM).** The
+  "Custom (OpenAI-compatible)" embedding only sends `{ input, model }`. NVIDIA's free
+  `nvidia/nemotron-3.5-embed-1b` / `-8b` answer `400 'input_type' parameter is required for
+  asymmetric models`, while OpenAI itself rejects unknown request fields, so `input_type`
+  cannot be added for everyone. `HypaProcesser.getEmbeds` now retries once with
+  `input_type: 'query'` (similarity search) or `'passage'` (`embedDocuments`) when the server
+  asks for it, and sends it straight away to that endpoint for the rest of the session.
+  Verified against NVIDIA from the emulator build and against a local fake server that
+  counts requests (`tools/fake_embeddings_server.mjs`, outside the repo). The other embedding
+  models NVIDIA still lists (`embed-qa-4`, `arctic-embed-l`, `nv-embedqa-mistral-7b-v2`, ...)
+  return 404 "Not found for account". Stored memory vectors are not tagged with the model
+  that produced them, so switching the embedding model means new chats or rebuilt memory.
 * **Stale embedded frontend.** `tauri-build` does not rerun on `dist`
   changes; `src-tauri/build.rs` adds that trigger. Without it a manual `cargo
   build` silently embeds an old `dist/`.
