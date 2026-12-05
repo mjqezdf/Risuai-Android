@@ -182,10 +182,30 @@ loopback TCP server that accepts connections and never writes anything back
 (the emulator reaches the host at `10.0.2.2`). Expected: non-streaming fails
 after ~180 s with `Request timed out after 180s …` and the server sees exactly
 one connection; streaming fails after ~75 s with `No response from the server
-after 75 seconds …`. The release build keeps WebView remote debugging on (wry
-enables it under the `devtools` feature), so the app's own `globalFetch` /
-`fetchNative` / `requestChatData` can be called from the devtools protocol
-instead of driving the UI.
+after 75 seconds …`. Release builds ship without WebView remote debugging (see
+the `devtools` gotcha below), so add `-Devtools` to `build-apk.ps1` (or pass
+`--features tauri/custom-protocol,devtools` to cargo) when you need to call the
+app's own `globalFetch` / `fetchNative` / `requestChatData` from the devtools
+protocol instead of driving the UI. That diagnostic APK is for local probing
+only.
+
+* **Release builds stopped exposing WebView remote debugging.** The `tauri`
+  dependency used to enable its `devtools` feature unconditionally, which on
+  Android calls `setWebContentsDebuggingEnabled` even in release: any computer
+  with USB debugging authorised could attach over the Chrome DevTools protocol
+  and read the app's data (localStorage, chat database, API keys). The feature
+  is now opt-in (`devtools = ["tauri/devtools"]` in `src-tauri/Cargo.toml`) and
+  the default build leaves it off. Build a local diagnostic APK with
+  `build-apk.ps1 -Devtools` (or
+  `cargo build --features tauri/custom-protocol,devtools`) only when the CDP
+  probes below are needed; never ship that APK. To confirm a build is clean,
+  check that `setWebContentsDebuggingEnabled` is not among the strings of
+  `lib/<abi>/librisuai_lib.so` inside the APK (it is present in a `-Devtools`
+  build, absent in the shipped one), or look for
+  `webview_devtools_remote_<pid>` in `adb shell cat /proc/net/unix` on a **user
+  build** device. Emulators and other `userdebug`/`eng` images enable WebView
+  debugging for every app automatically (Chromium's `net-debugging.md`), so they
+  cannot answer this question.
 * **JS ↔ Rust plugin versions must match.** `@tauri-apps/plugin-http` and
   `tauri-plugin-http` changed their IPC protocol between releases; a mismatch
   fails client-side with `missing client-config header`. `Cargo.toml` and

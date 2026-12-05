@@ -13,7 +13,7 @@ edition = "2021"
 tauri-build = { version = "2.2.0", features = [] }
 
 [dependencies]
-tauri = { version = "2.9.5", features = ["protocol-asset", "devtools"] }
+tauri = { version = "2.9.5", features = ["protocol-asset"] }
 serde_json = "1.0"
 base64 = "0.21.0"
 # rustls instead of native-tls: openssl-sys cannot be cross-compiled for Android
@@ -41,6 +41,12 @@ tauri-plugin-deep-link = "2.4.6"
 # this feature is used for production builds or when `devPath` points to the filesystem
 # DO NOT REMOVE!!
 custom-protocol = ["tauri/custom-protocol"]
+# WebView remote debugging in release builds. OFF by default: when enabled, any
+# computer with USB debugging authorised can read the app's data (localStorage,
+# chat database, API keys) over the Chrome DevTools protocol. Build a local
+# diagnostic APK with `--features tauri/custom-protocol,devtools` (or
+# `E:\dev\build-apk.ps1 -Devtools`) for CDP probes; never ship that APK.
+devtools = ["tauri/devtools"]
 
 # The generated Android Kotlin side does System.loadLibrary("risuai_lib");
 # the Rust Gradle task regenerates that file from this manifest, so keep the
