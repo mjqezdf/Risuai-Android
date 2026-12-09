@@ -106,7 +106,7 @@ The code is GPL-3.0. If you distribute a binary, you must:
 * keep the licence and the copyright notices,
 * make the corresponding source available — the natural way is to publish your
   fork's source, which is what this repository is for,
-* state the changes you made (see [docs/UPSTREAM-SYNC.md](docs/UPSTREAM-SYNC.md)),
+* state the changes you made (see [UPSTREAM-SYNC.md](UPSTREAM-SYNC.md)),
 * keep the third-party notices intact
   ([THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)).
 
