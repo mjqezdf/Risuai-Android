@@ -1,10 +1,10 @@
 [package]
 name = "risuai"
 version = "0.0.0"
-description = "A Tauri App"
-authors = ["you"]
-license = ""
-repository = ""
+description = "RisuAI — a cross-platform AI chat client (Tauri 2 Android port)"
+authors = ["RisuAI Android port contributors"]
+license = "GPL-3.0-only"
+repository = "https://github.com/mjqezd/Risuai-Android"
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
@@ -30,6 +30,18 @@ tauri-plugin-process = "2.3.1"
 # ("missing client-config header") on the client side.
 # Cargo.lock pins the exact resolved Rust builds for reproducible packaging.
 # opener replaces shell (shell is desktop-only; opener supports mobile)
+#
+# npm package          -> Rust crate (resolved)
+#   plugin-http  2.9.0 -> tauri-plugin-http     2.9.0   (exact match required)
+#   plugin-opener 2.7.3 -> tauri-plugin-opener  2.7.3   (exact match required)
+#   plugin-updater 2.9.0 -> tauri-plugin-updater 2.9.0  (pinned, see below)
+#   plugin-fs    2.4.5 -> tauri-plugin-fs       2.7.1   (compatible range)
+#   plugin-os    2.2.1 -> tauri-plugin-os       2.4.0   (compatible range)
+#   plugin-dialog 2.5.0 -> tauri-plugin-dialog  2.8.4   (compatible range)
+#   plugin-process 2.3.1 -> tauri-plugin-process 2.4.0  (compatible range)
+# The last four keep a caret requirement, so the lockfile resolves them to the
+# newest release in range. Their IPC contracts did not change in that range;
+# if one ever does, pin it to the npm version here as well.
 tauri-plugin-opener = "2.7.3"
 tauri-plugin-http = "2.9.0"
 oauth2 = { version = "5.0.0", default-features = false, features = ["reqwest", "rustls-tls"] }
@@ -45,7 +57,7 @@ custom-protocol = ["tauri/custom-protocol"]
 # computer with USB debugging authorised can read the app's data (localStorage,
 # chat database, API keys) over the Chrome DevTools protocol. Build a local
 # diagnostic APK with `--features tauri/custom-protocol,devtools` (or
-# `E:\dev\build-apk.ps1 -Devtools`) for CDP probes; never ship that APK.
+# `android/build-apk.ps1 -Devtools`) for CDP probes; never ship that APK.
 devtools = ["tauri/devtools"]
 
 # The generated Android Kotlin side does System.loadLibrary("risuai_lib");
@@ -58,4 +70,8 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-single-instance = { version = "2.2.3", features = ["deep-link"] }
-tauri-plugin-updater = "2.9.0"
+# The updater's npm package is pinned to 2.9.0 in package.json, so the Rust
+# crate is pinned to the same release: both are published in lockstep, and the
+# IPC contract (check / download / install) is only guaranteed within a
+# release.
+tauri-plugin-updater = "=2.9.0"
