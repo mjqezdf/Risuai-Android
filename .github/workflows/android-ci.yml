@@ -40,15 +40,16 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: stable
           targets: aarch64-linux-android, x86_64-linux-android
+
+      # pnpm first: setup-node's pnpm cache needs the package manager to be
+      # installed before it can resolve the store directory.
+      - uses: pnpm/action-setup@v4
 
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: pnpm
-
-      - uses: pnpm/action-setup@v4
 
       - name: Install the frontend dependencies
         run: pnpm install --frozen-lockfile
@@ -73,18 +74,19 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: stable
           targets: aarch64-linux-android
 
       - uses: nttld/setup-ndk@v27
         id: ndk
 
+      # pnpm first: setup-node's pnpm cache needs the package manager to be
+      # installed before it can resolve the store directory.
+      - uses: pnpm/action-setup@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: pnpm
-
-      - uses: pnpm/action-setup@v4
 
       - name: Install the frontend dependencies
         run: pnpm install --frozen-lockfile
