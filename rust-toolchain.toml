@@ -1,0 +1,11 @@
+# The Android port is the reason this repository exists, so the toolchain it
+# needs is declared here: `rustup` installs the Android targets automatically
+# when it reads this file, and a contributor does not have to remember
+# `rustup target add`.
+#
+# The channel is "stable" on purpose - the port is built and tested against
+# stable Rust. Pin a specific version only if a release requires it, and
+# update the CI workflow (`dtolnay/rust-toolchain`) at the same time.
+[toolchain]
+channel = "stable"
+targets = ["aarch64-linux-android", "x86_64-linux-android"]

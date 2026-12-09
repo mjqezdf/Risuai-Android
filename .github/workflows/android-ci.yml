@@ -1,0 +1,123 @@
+name: Android
+
+# The interesting half of this fork is Rust code that upstream's CI never
+# compiles: the Android entry point, the cross-compiled library and the
+# packaging helpers. This workflow builds those on every push.
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch: {}
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # ---------------------------------------------------------------------
+  # The Rust side compiles for the host (desktop) as well.
+  # ---------------------------------------------------------------------
+  rust-check:
+    name: Rust (host target)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the Tauri system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libappindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            pkg-config
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable
+          targets: aarch64-linux-android, x86_64-linux-android
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - uses: pnpm/action-setup@v4
+
+      - name: Install the frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      # tauri-build embeds ../dist into the library, so the frontend has to
+      # exist before cargo runs.
+      - name: Build the frontend
+        run: pnpm run tauribuild
+
+      - name: cargo check
+        working-directory: src-tauri
+        run: cargo check --features tauri/custom-protocol
+
+  # ---------------------------------------------------------------------
+  # The cross-compiled library that ends up in the APK.
+  # ---------------------------------------------------------------------
+  android-library:
+    name: Rust (aarch64-linux-android)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable
+          targets: aarch64-linux-android
+
+      - uses: nttld/setup-ndk@v27
+        id: ndk
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - uses: pnpm/action-setup@v4
+
+      - name: Install the frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the frontend
+        # `tauribuild`, not `build`: --sourcemap would embed ~85 MB of .js.map
+        # into the library and leak the sources into the APK.
+        run: pnpm run tauribuild
+
+      - name: Cross-compile the library
+        working-directory: src-tauri
+        env:
+          CC_aarch64_linux_android: ${{ steps.ndk.outputs.ndk-path }}/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang
+          CXX_aarch64_linux_android: ${{ steps.ndk.outputs.ndk-path }}/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang++
+          AR_aarch64_linux_android: ${{ steps.ndk.outputs.ndk-path }}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar
+          CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER: ${{ steps.ndk.outputs.ndk-path }}/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang
+        run: |
+          cargo build --target aarch64-linux-android \
+                      --features tauri/custom-protocol \
+                      --lib --release
+
+      - name: The library must be named librisuai_lib.so
+        # The Kotlin side calls System.loadLibrary("risuai_lib"); a mismatch
+        # packages fine and then crashes at launch with UnsatisfiedLinkError.
+        run: |
+          set -euo pipefail
+          so=target/aarch64-linux-android/release/librisuai_lib.so
+          test -f "$so" || { echo "::error::$so was not produced"; exit 1; }
+          ls -l "$so"
+
+      - name: Upload the library
+        uses: actions/upload-artifact@v4
+        with:
+          name: librisuai_lib-android-arm64
+          path: src-tauri/target/aarch64-linux-android/release/librisuai_lib.so
+          retention-days: 7
