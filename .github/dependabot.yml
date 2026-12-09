@@ -1,0 +1,36 @@
+# Keeps the JavaScript and the Rust side of the Tauri plugins in step.
+#
+# The plugin versions MUST match: the HTTP plugin's IPC wire protocol changed
+# across releases, and a mismatch only surfaces at runtime as
+# "missing client-config header" on the client side. Bumping one side without
+# the other is therefore a bug, so the two are grouped together.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      tauri-api:
+        patterns:
+          - "@tauri-apps/*"
+      transformers:
+        patterns:
+          - "@huggingface/transformers"
+
+  - package-ecosystem: cargo
+    directory: /src-tauri
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      tauri-crate:
+        patterns:
+          - "tauri"
+          - "tauri-*"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

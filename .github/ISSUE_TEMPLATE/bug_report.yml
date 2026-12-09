@@ -1,0 +1,87 @@
+name: Bug report
+description: Something in the app does not work
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this.
+
+        **Is this an Android-only problem?** Please make sure the same thing
+        works on the web or desktop build before filing — most issues here are
+        upstream bugs, and those belong in
+        [kwaroran/Risuai](https://github.com/kwaroran/Risuai/issues).
+
+        If the app hangs, shows a black screen, or never answers a message,
+        please attach an **Android bugreport** — see
+        [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) for how to collect
+        and read one.
+
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      description: Settings → App info → version name (e.g. 2026.10.300). Not the version in the error dialog.
+      placeholder: "2026.10.300"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Android
+        - Desktop (Windows / macOS / Linux)
+        - Web
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Device (Android only)
+      description: Phone model, Android version, WebView version.
+      placeholder: "Redmi myron, Android 17 (HyperOS 4.0), WebView 158"
+    validations:
+      required: false
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What did you expect, and what happened instead? Include the exact error message.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or bugreport
+      description: >
+        Paste the relevant log excerpt, or attach a bugreport.
+        **Remove API keys and personal data first.**
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I did not include any API key, token or password in this report.
+          required: true
+        - label: This is not reproducible on the web or desktop build (Android only).
+          required: false

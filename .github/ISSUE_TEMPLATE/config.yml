@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://docs.github.com/en/code-security/security-advisories/guidelines/reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability
+    about: Report a security problem privately — do not open a public issue.
+  - name: Question or discussion
+    url: https://github.com/kwaroran/Risuai/discussions
+    about: Upstream discussions live with the RisuAI project.
