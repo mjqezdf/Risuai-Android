@@ -29,7 +29,7 @@
     "@dqbd/tiktoken": "^1.0.22",
     "@huggingface/jinja": "^0.2.2",
     "@huggingface/transformers": "^3.8.1",
-    "@lucide/svelte": "^0.562.0",
+    "@lucide/svelte": "^1.88.0",
     "@mlc-ai/web-llm": "^0.2.87",
     "@mlc-ai/web-tokenizers": "^0.1.6",
     "@risuai/ccardlib": "^0.4.2",
