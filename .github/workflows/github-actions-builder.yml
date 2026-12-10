@@ -67,7 +67,7 @@ jobs:
           key: ${{ matrix.settings.platform }}-${{ matrix.settings.target }}
       - name: install frontend dependencies
         run: pnpm install --frozen-lockfile
-      - uses: tauri-apps/tauri-action@v0.6.2
+      - uses: tauri-apps/tauri-action@v1.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_PRIVATE_KEY: ${{ secrets.TAURI_PRIVATE_KEY }}
