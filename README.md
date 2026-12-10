@@ -1,5 +1,7 @@
 # RisuAI — Android port
 
+**English** · [简体中文](README.zh-CN.md)
+
 <picture>
   <img alt="RisuAI" src="https://raw.githubusercontent.com/kwaroran/Risuai/refs/heads/main/public/logo_typo_small.avif" width="400"/>
 </picture>
