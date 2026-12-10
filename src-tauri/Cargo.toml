@@ -74,4 +74,4 @@ tauri-plugin-single-instance = { version = "2.2.3", features = ["deep-link"] }
 # crate is pinned to the same release: both are published in lockstep, and the
 # IPC contract (check / download / install) is only guaranteed within a
 # release.
-tauri-plugin-updater = "=2.9.0"
+tauri-plugin-updater = "=2.14.1"
