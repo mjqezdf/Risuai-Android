@@ -91,6 +91,38 @@ ships the MiniLM embedding model (Apache-2.0). Both are pinned to a specific
 revision; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the exact
 versions and hashes.
 
+## Dependency advisories
+
+GitHub lists open dependency advisories against this repository. That is normal
+for a fork of an application this size, and the count is not a measure of the
+APK's risk — most of the dependency tree never reaches the device. The ones
+that do are fixed here; the ones that do not are left alone.
+
+| Group | Where | Reaches the APK? |
+|---|---|---|
+| Runtime code bundled by Vite | `pnpm-lock.yaml` → `dist/` | **yes** |
+| Build and test tooling | `pnpm-lock.yaml` (dev deps), `server/hono/` | no |
+| Desktop-only Rust crates | `src-tauri/Cargo.lock` — `glib`, `zip` (via `tauri-plugin-updater`) | no |
+| The TLS stack | `src-tauri/Cargo.lock` — `rustls` 0.21 via `reqwest` 0.11 | **yes** |
+
+Already updated here: `dompurify` — both the direct dependency and the older
+copy that `monaco-editor` pins, forced through the `overrides` block in
+`pnpm-workspace.yaml` — plus `ws`, and the self-hosting server's `hono` and
+`@hono/node-server`.
+
+The one worth a follow-up is `rustls`. `reqwest` is held at 0.11 because
+`openssl-sys` cannot be cross-compiled for Android, and 0.11 pulls `rustls`
+0.21 / `rustls-webpki` 0.101 with their advisories. `reqwest` 0.12 brings
+`rustls` 0.23, but it changes the TLS stack underneath the request path that
+the 180 s / 75 s timeouts and the streaming fetch run on — it deserves its own
+round of emulator verification, not a line in a dependency commit.
+
+The rest are majors inside packages this project does not own: `tar` under
+`onnxruntime-node`, `happy-dom`, `sharp`, `rollup`, and `cross-spawn` under a
+development-only chain. Upstream pins the same versions, so bumping them here
+would cost a merge conflict per release and change nothing that runs on the
+device.
+
 ## Known, accepted risks
 
 * The plugin system runs third-party plugin code inside an iframe sandbox.
