@@ -76,8 +76,13 @@ jobs:
         with:
           targets: aarch64-linux-android
 
-      - uses: nttld/setup-ndk@v27
+      # The NDK archive names on dl.google.com use the release name (`r27`),
+      # not the full version (`27.0.12077973`): the action builds the download
+      # URL from this string verbatim.
+      - uses: nttld/setup-ndk@v1.6.0
         id: ndk
+        with:
+          ndk-version: r27
 
       # pnpm first: setup-node's pnpm cache needs the package manager to be
       # installed before it can resolve the store directory.
@@ -111,9 +116,11 @@ jobs:
       - name: The library must be named librisuai_lib.so
         # The Kotlin side calls System.loadLibrary("risuai_lib"); a mismatch
         # packages fine and then crashes at launch with UnsatisfiedLinkError.
+        # The path is relative to the repository root: the build step above ran
+        # in src-tauri, so its target/ directory is one level down.
         run: |
           set -euo pipefail
-          so=target/aarch64-linux-android/release/librisuai_lib.so
+          so=src-tauri/target/aarch64-linux-android/release/librisuai_lib.so
           test -f "$so" || { echo "::error::$so was not produced"; exit 1; }
           ls -l "$so"
 

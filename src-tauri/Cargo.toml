@@ -4,7 +4,7 @@ version = "0.0.0"
 description = "RisuAI — a cross-platform AI chat client (Tauri 2 Android port)"
 authors = ["RisuAI Android port contributors"]
 license = "GPL-3.0-only"
-repository = "https://github.com/mjqezd/Risuai-Android"
+repository = "https://github.com/mjqezdf/Risuai-Android"
 edition = "2021"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
