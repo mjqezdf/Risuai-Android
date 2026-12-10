@@ -48,12 +48,12 @@ Wiki 在上游：<https://github.com/kwaroran/Risuai/wiki>（还在写）。
 
 ## 文档
 
-> 以下文档目前**只有英文版**。
+> 前两篇有中文版，其余目前**只有英文版**。
 
 | 文档 | 用途 |
 |---|---|
-| [android/README.md](android/README.md) | **打安卓 APK**——前置条件、一条命令构建、签名、打包流水线 |
-| [docs/UPSTREAM-SYNC.md](docs/UPSTREAM-SYNC.md) | 这个 fork 相对上游改了什么、为什么——合并上游之前先读它 |
+| [android/README.zh-CN.md](android/README.zh-CN.md) · [English](android/README.md) | **打安卓 APK**——前置条件、一条命令构建、签名、打包流水线 |
+| [docs/UPSTREAM-SYNC.zh-CN.md](docs/UPSTREAM-SYNC.zh-CN.md) · [English](docs/UPSTREAM-SYNC.md) | 这个 fork 相对上游改了什么、为什么——合并上游之前先读它 |
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | 一个问题出在哪一层，以及怎么读 Android bugreport |
 | [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md) | 发 APK 之前要逐项验过的东西 |
 | [docs/LEGAL.md](docs/LEGAL.md) | 对外分发构建时，ToS / 隐私政策这块的要求 |

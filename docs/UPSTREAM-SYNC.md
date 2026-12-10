@@ -1,5 +1,7 @@
 # What this fork changed, and why
 
+**English** · [简体中文](UPSTREAM-SYNC.zh-CN.md)
+
 This repository is a fork of [RisuAI](https://github.com/kwaroran/Risuai) that
 adds a Tauri 2 Android port. Upstream stays the source of truth for the
 desktop and web application.

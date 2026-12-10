@@ -1,5 +1,7 @@
 # Building the Android APK
 
+**English** · [简体中文](README.zh-CN.md)
+
 This fork ships the Tauri 2 Android port of RisuAI.
 
 The Android Gradle project lives in `src-tauri/gen/android`, which is **not**

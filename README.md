@@ -59,8 +59,8 @@ The wiki is at <https://github.com/kwaroran/Risuai/wiki> (work in progress).
 
 | Document | What it is for |
 |---|---|
-| [android/README.md](android/README.md) | **Build the Android APK** — prerequisites, the one-command build, signing, the packaging pipeline |
-| [docs/UPSTREAM-SYNC.md](docs/UPSTREAM-SYNC.md) | What this fork changed relative to upstream, and why — read this before merging upstream |
+| [android/README.md](android/README.md) · [中文](android/README.zh-CN.md) | **Build the Android APK** — prerequisites, the one-command build, signing, the packaging pipeline |
+| [docs/UPSTREAM-SYNC.md](docs/UPSTREAM-SYNC.md) · [中文](docs/UPSTREAM-SYNC.zh-CN.md) | What this fork changed relative to upstream, and why — read this before merging upstream |
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | Which layer a problem lives in, and how to read an Android bugreport |
 | [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md) | Everything to verify before shipping an APK |
 | [docs/LEGAL.md](docs/LEGAL.md) | Terms of Service / Privacy Policy requirements for anyone who distributes a build |
