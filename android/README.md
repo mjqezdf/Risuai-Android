@@ -217,7 +217,8 @@ Service and Privacy Policy (see `src/lib/Others/Legal.svelte`). Host the pages
 yourself, point `VITE_RISU_TERMS_URL` / `VITE_RISU_PRIVACY_URL` (or
 `src/ts/legal.ts`) at them, keep the ToS prompt in front of login/API usage,
 and only then build with `VITE_RISU_LEGAL_CONFIGURED=TRUE`. Drafts to adapt are
-in [`legal/terms.md`](../legal/terms.md) and [`legal/privacy.md`](../legal/privacy.md)
+in [`docs/legal/terms.md`](../docs/legal/terms.md) and
+[`docs/legal/privacy.md`](../docs/legal/privacy.md)
 — they are starting points, not legal advice. The full checklist is in
 [../docs/LEGAL.md](../docs/LEGAL.md).
 

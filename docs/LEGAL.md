@@ -73,9 +73,9 @@ VITE_RISU_LEGAL_CONFIGURED=TRUE
 ```
 
 The pages must be reachable **without** the app's API key and without a login.
-Drafts to adapt are in [`legal/terms.md`](../legal/terms.md) and
-[`legal/privacy.md`](../legal/privacy.md) — they are starting points, not legal
-advice. Replace every `[BRACKETED]` placeholder and have the result reviewed
+This fork's own pair is in [`legal/terms.md`](legal/terms.md) and
+[`legal/privacy.md`](legal/privacy.md) — copy it as a starting point, but it is
+their published text, not legal advice for yours. Replace every `[BRACKETED]` placeholder and have the result reviewed
 for your jurisdiction before publishing.
 
 **B. You build for yourself, for testing, or to contribute upstream.** Leave
@@ -93,8 +93,8 @@ one thing upstream's notice asks you not to do.
 
 ## What your privacy policy has to describe
 
-The application stores and sends the following. The draft in
-[`legal/privacy.md`](../legal/privacy.md) covers it; adapt it to your build.
+The application stores and sends the following. The one in
+[`legal/privacy.md`](legal/privacy.md) covers it; adapt it to your build.
 
 **Stored on the device only**
 

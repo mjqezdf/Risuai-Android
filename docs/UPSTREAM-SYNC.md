@@ -29,7 +29,7 @@ to diagnose.
 | `public/onnx/` | **New:** the ONNX Runtime Web wasm backend (MIT), plus `LICENSE` and `README.md`. | ONNX Runtime Web otherwise loads its wasm from `cdn.jsdelivr.net`, which many networks cannot reach. |
 | `public/models/Xenova/all-MiniLM-L6-v2/` | **New:** the default embedding model, q8 weights only (Apache-2.0), plus `LICENSE` and `README.md`. | See §3. |
 | `src/ts/legal.ts` | **New.** The two legal-document URLs, overridable at build time. | A fork that distributes builds needs its own ToS / privacy URLs. |
-| `legal/terms.md`, `legal/privacy.md` | **New.** Drafts. | See [LEGAL.md](LEGAL.md). |
+| `docs/legal/terms.md`, `docs/legal/privacy.md` | **New.** This fork's own Terms of Service and Privacy Policy. | Published by GitHub Pages; see [LEGAL.md](LEGAL.md). |
 
 ## 2. Frontend changes in shared files
 

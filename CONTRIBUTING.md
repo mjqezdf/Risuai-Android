@@ -80,7 +80,7 @@ docs/
   TROUBLESHOOTING.md     how to read an Android bugreport, layer by layer
   RELEASE-CHECKLIST.md   what to verify before shipping an APK
   LEGAL.md               ToS / privacy requirements for anyone distributing a build
-legal/                   draft Terms of Service and Privacy Policy
+docs/legal/              this fork's own Terms of Service and Privacy Policy
 public/models/           the bundled embedding model (Apache-2.0)
 public/onnx/             the bundled ONNX Runtime Web backend (MIT)
 ```
@@ -205,8 +205,8 @@ workarounds can be dropped — remove both halves at once.
 Upstream requires that a fork which distributes builds carries **its own** Terms
 of Service and Privacy Policy. If you publish an APK or a self-hosted instance
 to other people, read [docs/LEGAL.md](docs/LEGAL.md) and host your own pages
-before you set `VITE_RISU_LEGAL_CONFIGURED=TRUE`. Drafts are in
-[`legal/`](legal/).
+before you set `VITE_RISU_LEGAL_CONFIGURED=TRUE`. This fork's own pair lives in
+[`docs/legal/`](docs/legal/) — copy it and replace the repository URLs.
 
 ## Reporting a bug
 
