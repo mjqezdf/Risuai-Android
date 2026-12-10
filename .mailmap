@@ -1,0 +1,11 @@
+# Author mapping for this fork.
+#
+# The commits that make up the Android port were authored from an older GitHub
+# account (`mjqezd`, id 177380575). The repository is published from `mjqezdf`
+# (id 276872024), which is the same person — without this file GitHub lists the
+# commits under an account that does not own the repository and leaves the
+# contributor graph empty.
+#
+# Format: Proper Name <proper@email> Commit Name <commit@email>
+
+Alcy <276872024+mjqezdf@users.noreply.github.com> <177380575+mjqezd@users.noreply.github.com>
