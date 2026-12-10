@@ -1,36 +1,49 @@
-# Keeps the JavaScript and the Rust side of the Tauri plugins in step.
+# Dependency updates for the fork.
 #
-# The plugin versions MUST match: the HTTP plugin's IPC wire protocol changed
-# across releases, and a mismatch only surfaces at runtime as
-# "missing client-config header" on the client side. Bumping one side without
-# the other is therefore a bug, so the two are grouped together.
+# `npm` and `cargo` describe the whole application, and upstream is the one that
+# moves them forward — this fork has to keep merging upstream, so dependency
+# churn here mostly buys merge conflicts. What this file really has to protect
+# is the Tauri plugin pairing: the HTTP plugin's IPC wire protocol changed
+# across releases, and a JS/Rust mismatch only surfaces at runtime as
+# "missing client-config header".
+#
+# Hence the shape below: one open PR per ecosystem at most, no major bumps
+# (they break the Android build far more often than they help — those decisions
+# belong upstream), and the actions this repository added are tracked weekly.
+# Security advisories are unaffected: repository vulnerability alerts are
+# enabled and do not need dependabot PRs.
 version: 2
 updates:
-  - package-ecosystem: npm
+  - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "ci"
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 1
     groups:
-      tauri-api:
-        patterns:
-          - "@tauri-apps/*"
-      transformers:
-        patterns:
-          - "@huggingface/transformers"
+      js-minor-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: cargo
     directory: /src-tauri
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    groups:
-      tauri-crate:
-        patterns:
-          - "tauri"
-          - "tauri-*"
-
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
       interval: monthly
+    open-pull-requests-limit: 1
+    groups:
+      rust-minor-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
