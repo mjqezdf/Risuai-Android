@@ -81,5 +81,6 @@ Nothing yet.
   * mobile guards for the desktop-only plugins (single instance, deep link,
     updater, window maximise, fullscreen).
   * `src-tauri/Cargo.lock` committed so the packaging is reproducible.
-  * `android/README.md`, `android/init-android.sh`, `android/init-signing.sh`
-    and the draft legal documents.
+  * `android/README.md`, `android/init-android.sh` and
+    `android/init-signing.sh`; what a distributor has to disclose legally is
+    collected in [docs/LEGAL.md](docs/LEGAL.md).
