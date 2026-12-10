@@ -44,7 +44,7 @@ jobs:
 
       # pnpm first: setup-node's pnpm cache needs the package manager to be
       # installed before it can resolve the store directory.
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
 
       - uses: actions/setup-node@v4
         with:
@@ -86,7 +86,7 @@ jobs:
 
       # pnpm first: setup-node's pnpm cache needs the package manager to be
       # installed before it can resolve the store directory.
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
 
       - uses: actions/setup-node@v4
         with:
