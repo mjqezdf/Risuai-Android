@@ -20,6 +20,24 @@ If you are running a private, self-hosted instance for personal use, or you are
 just forking to test and to send pull requests upstream, you may set
 `VITE_RISU_LEGAL_CONFIGURED=TRUE` without any of the above.
 
+## This fork's own documents
+
+This repository does **not** fall into either exemption any more: it publishes
+installable APKs, so it has its own pair of pages and the build points at them.
+
+| Document | File | Published at |
+|---|---|---|
+| Terms of Service | [`docs/legal/terms.md`](legal/terms.md) | <https://mjqezdf.github.io/Risuai-Android/legal/terms.html> |
+| Privacy Policy | [`docs/legal/privacy.md`](legal/privacy.md) | <https://mjqezdf.github.io/Risuai-Android/legal/privacy.html> |
+
+They are served by GitHub Pages from this `docs/` directory, which is why the
+URLs end in `.html` while the files end in `.md` — Pages renders the Markdown.
+Both are written to describe what the code actually does; if you change where
+the app sends data, change the privacy policy in the same commit.
+
+A build made **without** `VITE_RISU_TERMS_URL` / `VITE_RISU_PRIVACY_URL` still
+falls back to upstream's pages and must not be distributed.
+
 ## How this fork wires it up
 
 | Piece | Where |

@@ -13,6 +13,22 @@ derived from it as `major * 1000000 + minor * 1000 + patch`
 
 Nothing yet.
 
+## 2026.10.301 — public release
+
+* The fork now publishes **its own Terms of Service and Privacy Policy**
+  ([`docs/legal/`](docs/legal/)), served by GitHub Pages, and the build points
+  at them through `VITE_RISU_TERMS_URL` / `VITE_RISU_PRIVACY_URL`. Until now the
+  in-app legal prompt fell back to upstream's pages while
+  `VITE_RISU_LEGAL_CONFIGURED` claimed otherwise — the exact combination
+  upstream's notice forbids for a distributed build.
+* Two advisories that affect code actually bundled into the APK are fixed:
+  `dompurify` 3.4.17 → 3.5.1 (the HTML sanitiser the chat renderer uses) and
+  `ws` 8.22.1 → 8.23.1. The self-hosting server's dependencies were updated as
+  well. The advisories that remain are development-only, or need a major bump of
+  a package upstream owns — see the commit for the breakdown.
+* `.mailmap` maps the port's commit author to the account that publishes the
+  repository, so the history is attributed correctly without rewriting hashes.
+
 ## 2026.10.300 — distribution build
 
 * Release builds no longer enable WebView remote debugging. The `devtools`
